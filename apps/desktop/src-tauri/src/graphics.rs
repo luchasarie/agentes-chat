@@ -40,9 +40,15 @@ const ARG_TAKEN_VAR: &str = "AGENTES_DESKTOP_COMPAT_ARG_TAKEN";
 /// WebKitGTK painting the page's tiles on the card leaks `sync_file` descriptors with this driver, tens a second in a
 /// conversation being read, until the page's process has none left: the tiles are painted on the CPU, and the card
 /// still puts the frame together.
+/// GStreamer 1.20 (the AppImage's) can't share WebKitGTK's OpenGL context with this driver (`EGL_BAD_CONTEXT`): a clip
+/// played its sound with no picture. Its frames go to the page without OpenGL.
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
-const NVIDIA_VARS: [&str; 3] =
-    ["__NV_DISABLE_EXPLICIT_SYNC", "WEBKIT_FORCE_DMABUF_RENDERER", "WEBKIT_SKIA_ENABLE_CPU_RENDERING"];
+const NVIDIA_VARS: [&str; 4] = [
+    "__NV_DISABLE_EXPLICIT_SYNC",
+    "WEBKIT_FORCE_DMABUF_RENDERER",
+    "WEBKIT_SKIA_ENABLE_CPU_RENDERING",
+    "WEBKIT_GST_DISABLE_GL_SINK",
+];
 /// Which of `NVIDIA_VARS` the app set, by name: a reopened app inherits them, and they are not the person's.
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 const NVIDIA_SET_VAR: &str = "AGENTES_DESKTOP_NVIDIA_BY_APP";
